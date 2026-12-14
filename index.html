@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stand Up & Sip | Holiday Edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#245b47,#102e27 65%,#091e19);color:#fff8e8;font-family:system-ui,sans-serif;padding:24px}main{width:min(850px,100%);text-align:center;position:relative;z-index:1}.eyebrow{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#e6c887}h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,76px);margin:12px 0 5px;line-height:1.05}header p{color:#b9d6c8;margin:8px 0 30px}.card{background:#fff8e8;color:#173e32;border:5px solid #d9b775;border-radius:24px;min-height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(24px,5vw,52px);box-shadow:0 20px 60px #0005;position:relative}.card:before,.card:after{content:'✦';position:absolute;color:#b18b45;font-size:24px;top:14px}.card:before{left:20px}.card:after{right:20px}#emoji{font-size:48px;margin-bottom:12px}#label{font-weight:800;letter-spacing:2px;font-size:12px;color:#a43f40}#statement{font-family:Georgia,serif;font-size:clamp(26px,4.5vw,44px);line-height:1.2;margin:16px 0;font-weight:bold}#hint{font-size:15px;color:#52665c;margin:0}.progress{height:7px;background:#ffffff24;border-radius:10px;overflow:hidden;margin:24px 0 8px}#bar{height:100%;width:0;background:#e6c887;transition:width .3s}#count{font-size:13px;color:#c8dcd2}.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 14px}button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #ffffff55;color:#fff8e8;background:#ffffff0d;border-radius:12px;padding:12px 19px}button:hover:not(:disabled){filter:brightness(1.15);background:#ffffff22}button:disabled{opacity:.35;cursor:default}button.primary{background:#ad3c42;border-color:#d66c70;min-width:160px}button.primary:hover{background:#c24a50}button:focus-visible{outline:3px solid #e6c887;outline-offset:4px}.small{font-size:12px;color:#b9d6c8}.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}.flake{position:absolute;top:-30px;color:white;opacity:.55;animation:fall linear infinite}@keyframes fall{to{transform:translate(45px,110vh) rotate(180deg)}}.pop{animation:pop .28s ease-out}@keyframes pop{from{opacity:.3;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.flake{animation:none;display:none}.pop{animation:none}#bar{transition:none}}@media(max-width:480px){body{padding:14px}.card{min-height:280px}button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+<header><div class="eyebrow">Talent Finding • Holiday Edition 2026</div><h1>Stand Up &amp; Sip</h1><p>Good company. Festive drinks. A few work confessions.</p></header>
+<section class="card" id="card" aria-live="polite"><div id="emoji">☕ 🧉 🍵</div><div id="label">LET'S GET FESTIVE!</div><div id="statement">Grab your favourite drink!</div><p id="hint">Stand up or raise your mug if the statement applies to you. Take a sip if you like!</p></section>
+<div class="progress" role="progressbar" aria-label="Game progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div id="bar"></div></div><div id="count">Ready to play?</div>
+<div class="controls"><button id="prev" disabled>← Previous</button><button id="next" class="primary">Start game ✨</button><button id="shuffle">↻ Shuffle &amp; restart</button><button id="full">⛶ Fullscreen</button></div>
+<div class="small">Use ← / → or Space to navigate · Participation is always optional</div>
+</main>
+<script>
+// EDIT YOUR QUESTIONS HERE. The final three stay at the end, even when shuffled.
+const questions = [
+"You've attended a meeting wearing pajama bottoms.",
+"You've spoken for an entire minute before realizing you were on mute.",
+"You've celebrated onboarding one vendor as if you'd won the lottery.",
+"You've received an urgent request on a Friday afternoon.",
+"You've followed up on a follow-up to your previous follow-up.",
+"You've pretended to understand something and Googled it afterwards.",
+"You've said ‘Let me quickly check Lever’ and disappeared for 30 minutes.",
+"You've had an Excel formula personally ruin your day.",
+"You currently have more than 15 tabs open.",
+"You've celebrated a project closing, only for it to reopen.",
+"You've already mentally started your holiday.",
+"You're hoping Santa brings fewer urgent requests in 2027.",
+"Your biggest Christmas wish is an empty inbox.",
+"You still haven't finished buying your Christmas presents.",
+"You believe calories don't count during the holidays.",
+"You've considered putting yourself on the naughty list for ignoring a Teams notification.",
+"Your New Year's resolution is to have fewer Excel trackers."
+];
+const closing = [
+"Someone on this team made your life easier this year.",
+"You're proud of something you've accomplished this year.",
+"You're looking forward to another year with this crazy team."
+];
+let deck=[...questions,...closing], index=-1;
+const $=id=>document.getElementById(id);
+function render(){
+ const done=index===deck.length, intro=index===-1;
+ $('emoji').textContent=intro?'☕ 🧉 🍵':done?'🎁 🎄 ✨':index>=deck.length-closing.length?'💛':'🎄';
+ $('label').textContent=intro?"LET'S GET FESTIVE!":done?'THAT’S A WRAP!':'STAND UP & SIP IF...';
+ $('statement').textContent=intro?'Grab your favourite drink!':done?'Happy holidays, team!':deck[index];
+ $('hint').textContent=intro?'Stand up or raise your mug if the statement applies to you. Take a sip if you like!':done?'Here’s to fewer follow-ups and more coffee in 2027!':'';
+ const percent=Math.min(100,Math.max(0,(index+1)/deck.length*100));
+ $('bar').style.width=percent+'%';$('progress').setAttribute('aria-valuenow',Math.round(percent));
+ $('count').textContent=intro?'Ready to play?':done?'Game complete!':`Round ${index+1} of ${deck.length}`;
+ $('prev').disabled=intro;$('next').disabled=done;$('next').textContent=intro?'Start game ✨':index===deck.length-1?'Finish 🎁':'Next statement →';
+ $('card').classList.remove('pop');void $('card').offsetWidth;$('card').classList.add('pop');
+}
+function next(){if(index<deck.length){index++;render()}}
+function prev(){if(index>=0){index--;render()}}
+$('next').onclick=next;$('prev').onclick=prev;
+$('shuffle').onclick=()=>{if(index>=0&&index<deck.length&&!confirm('Shuffle the questions and restart the game?'))return;const a=[...questions];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}deck=[...a,...closing];index=-1;render()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('Fullscreen is unavailable in this browser. Try your browser’s fullscreen option.')}};
+if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+document.addEventListener('keydown',e=>{if(e.target.closest('button,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();prev()}});
+for(let i=0;i<32;i++){const s=document.createElement('span');s.className='flake';s.textContent=i%3===0?'❄':'•';s.style.left=Math.random()*100+'%';s.style.fontSize=8+Math.random()*15+'px';s.style.animationDuration=8+Math.random()*12+'s';s.style.animationDelay=-Math.random()*20+'s';$('snow').appendChild(s)}
+render();
+</script>
+</body>
+</html>
